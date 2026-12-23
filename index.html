@@ -376,12 +376,14 @@
     </div>
 
     <!-- Contact Form View -->
-    <form id="contact-form" class="hidden flex-col gap-4">
-      <p class="text-sm font-light text-[#D7E2EA]/70 leading-relaxed">Have a 3D concept, brand identity, or web experience in mind? Send a message to Athul Dev.</p>
-      <input type="text" id="cf-name" placeholder="Your name" required class="w-full rounded-2xl bg-[#0C0C0C] border border-[#D7E2EA]/25 px-4 py-3 text-white outline-none focus:border-[#BBCCD7]" />
-      <input type="email" id="cf-email" placeholder="you@example.com" required class="w-full rounded-2xl bg-[#0C0C0C] border border-[#D7E2EA]/25 px-4 py-3 text-white outline-none focus:border-[#BBCCD7]" />
-      <textarea id="cf-msg" rows="3" placeholder="Tell me about your project..." required class="w-full rounded-2xl bg-[#0C0C0C] border border-[#D7E2EA]/25 px-4 py-3 text-white outline-none focus:border-[#BBCCD7] resize-none"></textarea>
-      <button type="submit" class="contact-btn rounded-full text-white font-medium uppercase tracking-widest py-3.5 text-sm cursor-pointer border-none mt-1">Send Message</button>
+    <form id="contact-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="hidden flex-col gap-4">
+      <input type="hidden" name="subject" value="New portfolio message (%{submissionId})" />
+      <p class="hidden"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+      <p class="text-sm font-light text-[#D7E2EA]/70 leading-relaxed">Have a 3D concept, brand identity, or web experience in mind? Send a message below, or email me directly at <a href="mailto:athuldev368@gmail.com" class="font-medium text-[#D7E2EA] underline underline-offset-4 break-words hover:opacity-70">athuldev368@gmail.com</a>.</p>
+      <input type="text" id="cf-name" name="name" placeholder="Your name" required class="w-full rounded-2xl bg-[#0C0C0C] border border-[#D7E2EA]/25 px-4 py-3 text-white outline-none focus:border-[#BBCCD7]" />
+      <input type="email" id="cf-email" name="email" placeholder="you@example.com" required class="w-full rounded-2xl bg-[#0C0C0C] border border-[#D7E2EA]/25 px-4 py-3 text-white outline-none focus:border-[#BBCCD7]" />
+      <textarea id="cf-msg" name="message" rows="3" placeholder="Tell me about your project..." required class="w-full rounded-2xl bg-[#0C0C0C] border border-[#D7E2EA]/25 px-4 py-3 text-white outline-none focus:border-[#BBCCD7] resize-none"></textarea>
+      <button type="submit" id="cf-submit" class="contact-btn rounded-full text-white font-medium uppercase tracking-widest py-3.5 text-sm cursor-pointer border-none mt-1">Send Message</button>
     </form>
 
     <!-- Pricing View -->
@@ -693,13 +695,33 @@
     }
   });
 
-  contactForm.addEventListener('submit', (e) => {
+  const contactSubmit = document.getElementById('cf-submit');
+  contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (contactSubmit.disabled) return;
     const email = document.getElementById('cf-email').value.trim();
-    playSound('confirm');
-    closeModal();
-    contactForm.reset();
-    showToast(`Message sent! Athul will reply to ${email || 'your email'}.`);
+    const body = new URLSearchParams(new FormData(contactForm));
+    body.set('form-name', 'contact');
+    contactSubmit.disabled = true;
+    contactSubmit.textContent = 'Sending...';
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      });
+      if (!res.ok) throw new Error(`Form submission failed: ${res.status}`);
+      playSound('confirm');
+      closeModal();
+      contactForm.reset();
+      showToast(`Message sent! Athul will reply to ${email}.`);
+    } catch (err) {
+      // Keep the typed message so the visitor can retry or email instead
+      showToast('Message not sent. Please email athuldev368@gmail.com instead.');
+    } finally {
+      contactSubmit.disabled = false;
+      contactSubmit.textContent = 'Send Message';
+    }
   });
 
   // =========================================================
