@@ -1,6 +1,6 @@
 # Athul Dev — Portfolio
 
-**Live website: [pportfolioathul990.netlify.app](https://athulportfoliiooo.netlify.app)**
+**Live website: [athulportfoliiooo.netlify.app](https://athulportfoliiooo.netlify.app)**
 
 Portfolio of Athul Dev, a 3D creator and B.Tech Aeronautical Engineering student based in Kerala, India. Services include 3D modeling, rendering, motion design, branding and web design.
 
